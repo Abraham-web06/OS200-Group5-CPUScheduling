@@ -16,7 +16,8 @@ PROCESS_COLUMNS = [
 ]
 
 
-def text_gantt(result):
+def text_gantt(result, max_width=100):
+    rows = []
     top = "|"
     bottom = "0"
     for seg in result.gantt:
@@ -28,10 +29,15 @@ def text_gantt(result):
             name = seg.pid
         label = str(seg.end)
         width = max(len(name) + 2, min(seg.length, 12), len(label) + 1)
+        if len(top) + width + 1 > max_width and len(top) > 1:
+            rows.append(top + "\n" + bottom)
+            top = "|"
+            bottom = str(seg.start)
         top += name.center(width) + "|"
         bar = len(top) - 1
         bottom += " " * (bar - len(bottom) - len(label) + 1) + label
-    return top + "\n" + bottom
+    rows.append(top + "\n" + bottom)
+    return "\n\n".join(rows)
 
 
 def process_table(result):

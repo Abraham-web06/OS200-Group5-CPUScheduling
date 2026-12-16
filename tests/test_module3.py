@@ -68,6 +68,13 @@ class TestContextSwitchCost(unittest.TestCase):
         self.assertEqual(gantt(r), [("P1", 0, 2), ("IDLE", 2, 5), ("P2", 5, 6)])
         self.assertEqual(r.context_switches, 0)
 
+    def test_bad_cost_is_rejected(self):
+        for cost in (-1, 1.5, "2"):
+            with self.assertRaises(ValueError):
+                fcfs(procs(("P1", 0, 2)), cs_cost=cost)
+            with self.assertRaises(ValueError):
+                mlfq(procs(("P1", 0, 2)), cs_cost=cost)
+
     def test_small_quantum_pays_more_overhead(self):
         ps = procs(("P1", 0, 10), ("P2", 0, 10))
         small = summary(round_robin(ps, quantum=1, cs_cost=1))

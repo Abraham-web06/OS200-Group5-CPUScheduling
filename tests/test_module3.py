@@ -29,6 +29,17 @@ class TestMLFQ(unittest.TestCase):
         with self.assertRaises(ValueError):
             mlfq(procs(("P1", 0, 1)), quanta=(0, 4))
 
+    def test_bad_quanta_text_is_rejected(self):
+        self.assertEqual(parse_quanta("2 4 0"), (2, 4, 0))
+        self.assertEqual(parse_quanta("3,,6"), (3, 6))
+        for text in ["4,a", "4,-1", "2.5"]:
+            with self.assertRaises(ValueError):
+                parse_quanta(text)
+        with self.assertRaises(ValueError):
+            mlfq(procs(("P1", 0, 1)), quanta=())
+        with self.assertRaises(ValueError):
+            mlfq(procs(("P1", 0, 1)), boost_period=-1)
+
 
 class TestContextSwitchCost(unittest.TestCase):
     def test_fcfs_with_cost_one(self):

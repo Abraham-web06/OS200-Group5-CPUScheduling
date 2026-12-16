@@ -117,6 +117,7 @@ def mlfq(processes, quanta=(4, 8, 0), boost_period=0, cs_cost=0):
             tl.note(t, current.pid + " used its full quantum (" + str(quantum) + ") at level "
                     + str(level[current.pid]) + " -> level " + str(new_level))
             level[current.pid] = new_level
+            admit(t)
             queues[new_level].append(current)
             current = None
 

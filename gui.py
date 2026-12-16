@@ -78,6 +78,8 @@ class SimulatorApp(tk.Tk):
             self.algo_vars[name] = var
 
         ttk.Button(side, text="Run simulation", command=self.run).pack(fill=tk.X, pady=(12, 4))
+        ttk.Button(side, text="Save chart as PNG...", command=self.save_chart).pack(fill=tk.X, pady=2)
+        self.bind("<Control-s>", lambda event: self.save_chart())
         self.status = ttk.Label(side, text="", wraplength=230, foreground="#1a5d1a")
         self.status.pack(anchor="w", pady=6)
 
@@ -155,6 +157,21 @@ class SimulatorApp(tk.Tk):
         for p in self.processes:
             self.input_tree.insert("", tk.END, values=(p.pid, p.arrival, p.burst, p.priority))
         self.run()
+
+    def save_chart(self):
+        if len(self.results) == 0:
+            messagebox.showinfo("Nothing to save", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".png", initialfile="schedule.png",
+                                            filetypes=[("PNG image", "*.png")])
+        if not path:
+            return
+        try:
+            self.figure.savefig(path, dpi=150)
+        except OSError as e:
+            messagebox.showerror("Could not save chart", str(e))
+            return
+        self.status.config(text="Chart saved to " + os.path.basename(path), foreground="#1a5d1a")
 
     def on_change(self, *args):
         self.schedule_run()

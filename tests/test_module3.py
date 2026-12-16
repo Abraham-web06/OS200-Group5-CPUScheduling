@@ -38,6 +38,13 @@ class TestMLFQ(unittest.TestCase):
         for q in (1, 2, 4, 8):
             self.assertEqual(gantt(mlfq(ps, quanta=(q,))), gantt(round_robin(ps, quantum=q)))
 
+    def test_edge_case_file_with_idle_gaps(self):
+        r = mlfq(load(os.path.join(DATA, "edge_case.csv")))
+        self.assertEqual(gantt(r), [("IDLE", 0, 3), ("P1", 3, 4), ("P2", 4, 5), ("P3", 5, 6),
+                                    ("IDLE", 6, 10), ("P4", 10, 14), ("P5", 14, 15), ("P6", 15, 16)])
+        self.assertEqual(waits(r), {"P1": 0, "P2": 1, "P3": 2, "P4": 0, "P5": 4, "P6": 4})
+        self.assertAlmostEqual(summary(r)["utilization"], 56.25)
+
     def test_parse_and_validate_quanta(self):
         self.assertEqual(parse_quanta("4, 8, 0"), (4, 8, 0))
         with self.assertRaises(ValueError):

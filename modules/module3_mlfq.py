@@ -97,6 +97,10 @@ def mlfq(processes, quanta=(4, 8, 0), boost_period=0, cs_cost=0):
             current = queues[top].pop(0)
             used = 0
             t = tl.dispatch(current.pid, t)
+            if quanta[top] > 0:
+                tl.note(t, current.pid + " runs at level " + str(top) + " (quantum " + str(quanta[top]) + ")")
+            else:
+                tl.note(t, current.pid + " runs at level " + str(top) + " (FCFS, no quantum)")
             admit(t)
 
         tl.run(current.pid, t, t + 1)

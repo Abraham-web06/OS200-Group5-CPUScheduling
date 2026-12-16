@@ -27,7 +27,7 @@ class Timeline:
         if end <= start:
             return
         self.gantt.append(Segment(IDLE, start, end))
-        self.note(start, "CPU idle until t=" + str(end))
+        self.note(start, "CPU idle until t=" + str(end) + " (" + str(end - start) + " units, no process ready)")
         self.last = None
 
     def dispatch(self, pid, t):

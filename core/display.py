@@ -37,7 +37,16 @@ def text_gantt(result, max_width=100):
         bar = len(top) - 1
         bottom += " " * (bar - len(bottom) - len(label) + 1) + label
     rows.append(top + "\n" + bottom)
-    return "\n\n".join(rows)
+    notes = []
+    pids = [seg.pid for seg in result.gantt]
+    if IDLE in pids:
+        notes.append("idle = no process ready")
+    if CS in pids:
+        notes.append("cs = context switch")
+    text = "\n\n".join(rows)
+    if len(notes) > 0:
+        text += "\n(" + ", ".join(notes) + ")"
+    return text
 
 
 def process_table(result):

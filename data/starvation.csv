@@ -1,0 +1,9 @@
+# Low-priority L keeps losing to a stream of high-priority jobs.
+# Run Priority with aging 0, then aging 2, and watch L finish earlier.
+pid,arrival,burst,priority
+L,0,4,3
+H1,0,3,1
+H2,3,3,1
+H3,6,3,1
+H4,9,3,1
+H5,12,3,1

@@ -6,8 +6,12 @@ def parse_quanta(text):
     text = str(text).replace(" ", ",")
     values = []
     for part in text.split(","):
-        if part.strip() != "":
-            values.append(int(part.strip()))
+        part = part.strip()
+        if part == "":
+            continue
+        if not part.isdigit():
+            raise ValueError("MLFQ quanta must be whole numbers separated by commas, got '" + part + "'")
+        values.append(int(part))
     return tuple(values)
 
 

@@ -1,4 +1,5 @@
 # Owner: Abraham Teye
+import csv
 import os
 import sys
 import tkinter as tk
@@ -109,6 +110,7 @@ class SimulatorApp(tk.Tk):
              "Makespan", "CPU util %", "Throughput"), 200, 10)
         self.best_label = ttk.Label(compare_tab, text="", font=("Segoe UI", 11, "bold"))
         self.best_label.pack(anchor="w", pady=8)
+        ttk.Button(compare_tab, text="Export table to CSV...", command=self.export_table).pack(anchor="w")
 
         detail_tab = ttk.Frame(tabs, padding=6)
         tabs.add(detail_tab, text="Step-by-step")
@@ -172,6 +174,36 @@ class SimulatorApp(tk.Tk):
             messagebox.showerror("Could not save chart", str(e))
             return
         self.status.config(text="Chart saved to " + os.path.basename(path), foreground="#1a5d1a")
+
+    def export_table(self):
+        if len(self.results) == 0:
+            messagebox.showinfo("Nothing to export", "Run a simulation first.")
+            return
+        path = filedialog.asksaveasfilename(defaultextension=".csv", initialfile="comparison.csv",
+                                            filetypes=[("CSV file", "*.csv")])
+        if not path:
+            return
+        rows = comparison_rows(self.results)
+        keys = ["algorithm", "avg_waiting", "avg_turnaround", "avg_response", "context_switches",
+                "cs_time", "makespan", "utilization", "throughput"]
+        try:
+            with open(path, "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow(keys)
+                for r in rows:
+                    line = []
+                    for k in keys:
+                        if k == "throughput":
+                            line.append("%.3f" % r[k])
+                        elif isinstance(r[k], float):
+                            line.append("%.2f" % r[k])
+                        else:
+                            line.append(r[k])
+                    writer.writerow(line)
+        except OSError as e:
+            messagebox.showerror("Could not export table", str(e))
+            return
+        self.status.config(text="Table exported to " + os.path.basename(path), foreground="#1a5d1a")
 
     def on_change(self, *args):
         self.schedule_run()

@@ -45,6 +45,12 @@ def draw_gantt(results, ax):
     ax.set_yticks(range(n))
     ax.set_yticklabels(labels, fontsize=8)
     ax.set_xlim(0, makespan)
+    if makespan <= 30:
+        ax.set_xticks(range(0, makespan + 1))
+    else:
+        from matplotlib.ticker import MaxNLocator
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+    ax.tick_params(axis="x", labelsize=8)
     ax.set_xlabel("time")
     ax.grid(axis="x", linestyle=":", alpha=0.6)
     ax.set_title("Gantt charts", fontsize=10)

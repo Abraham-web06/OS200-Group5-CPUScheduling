@@ -47,7 +47,11 @@ def draw_gantt(results, ax):
     ax.set_xlim(0, makespan)
     ax.set_xlabel("time")
     ax.grid(axis="x", linestyle=":", alpha=0.6)
-    ax.set_title("Gantt charts (grey = idle, red = context switch)", fontsize=10)
+    ax.set_title("Gantt charts", fontsize=10)
+    from matplotlib.patches import Patch
+    handles = [Patch(facecolor=IDLE_COLOR, edgecolor="grey", hatch="//", label="CPU idle"),
+               Patch(facecolor=CS_COLOR, edgecolor="black", label="context switch")]
+    ax.legend(handles=handles, fontsize=7, loc="upper right", bbox_to_anchor=(1, 1.13), ncol=2, frameon=False)
 
 
 def draw_metrics(results, ax):

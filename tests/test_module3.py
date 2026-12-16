@@ -1,11 +1,15 @@
 # Owner: Abraham Teye
+import os
 import unittest
 
+from core.loader import load
 from core.metrics import summary
 from modules.module1_fcfs_sjf import fcfs
 from modules.module2_rr_priority import round_robin
 from modules.module3_mlfq import context_switch_study, mlfq, parse_quanta
 from tests.helpers import gantt, procs, waits
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 
 class TestMLFQ(unittest.TestCase):
@@ -27,6 +31,12 @@ class TestMLFQ(unittest.TestCase):
         self.assertEqual(waits(r), {"P1": 5, "P2": 6})
         boosts = [line for line in r.log if "priority boost" in line]
         self.assertEqual(len(boosts), 2)
+
+    def test_one_level_matches_fcfs_and_round_robin(self):
+        ps = load(os.path.join(DATA, "basic.csv"))
+        self.assertEqual(gantt(mlfq(ps, quanta=(0,))), gantt(fcfs(ps)))
+        for q in (1, 2, 4, 8):
+            self.assertEqual(gantt(mlfq(ps, quanta=(q,))), gantt(round_robin(ps, quantum=q)))
 
     def test_parse_and_validate_quanta(self):
         self.assertEqual(parse_quanta("4, 8, 0"), (4, 8, 0))

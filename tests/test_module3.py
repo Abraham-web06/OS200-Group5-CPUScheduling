@@ -21,8 +21,12 @@ class TestMLFQ(unittest.TestCase):
 
     def test_boost_moves_everything_to_top(self):
         r = mlfq(procs(("P1", 0, 6), ("P2", 0, 6)), quanta=(1, 2, 0), boost_period=4)
-        self.assertTrue(any("priority boost" in line for line in r.log))
-        waits(r)
+        self.assertEqual(gantt(r), [("P1", 0, 1), ("P2", 1, 2), ("P1", 2, 4), ("P2", 4, 5),
+                                    ("P1", 5, 6), ("P2", 6, 8), ("P1", 8, 9), ("P2", 9, 10),
+                                    ("P1", 10, 11), ("P2", 11, 12)])
+        self.assertEqual(waits(r), {"P1": 5, "P2": 6})
+        boosts = [line for line in r.log if "priority boost" in line]
+        self.assertEqual(len(boosts), 2)
 
     def test_parse_and_validate_quanta(self):
         self.assertEqual(parse_quanta("4, 8, 0"), (4, 8, 0))

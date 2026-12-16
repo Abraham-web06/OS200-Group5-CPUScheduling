@@ -50,3 +50,46 @@ def sjf(processes, cs_cost=0):
         tl.complete(shortest.pid, t)
         done += 1
     return tl.result("SJF", processes)
+
+
+def srtf(processes, cs_cost=0):
+    tl = Timeline(cs_cost)
+    feed = ArrivalFeed(processes, tl)
+    order = input_order(processes)
+    remaining = {}
+    for p in processes:
+        remaining[p.pid] = p.burst
+    ready = []
+    current = None
+    t = 0
+    done = 0
+    while done < len(processes):
+        ready.extend(feed.admit(t))
+        if len(ready) == 0:
+            next_t = feed.next_time()
+            tl.idle(t, next_t)
+            t = next_t
+            current = None
+            continue
+        best = ready[0]
+        for p in ready:
+            if (remaining[p.pid], p.arrival, order[p.pid]) < (remaining[best.pid], best.arrival, order[best.pid]):
+                best = p
+        if current is not None and remaining[current.pid] <= remaining[best.pid]:
+            best = current
+        if best is not current:
+            if current is not None:
+                tl.note(t, best.pid + " (remaining " + str(remaining[best.pid]) + ") preempts "
+                        + current.pid + " (remaining " + str(remaining[current.pid]) + ")")
+            current = best
+            t = tl.dispatch(current.pid, t)
+            ready.extend(feed.admit(t))
+        tl.run(current.pid, t, t + 1)
+        t += 1
+        remaining[current.pid] -= 1
+        if remaining[current.pid] == 0:
+            ready.remove(current)
+            tl.complete(current.pid, t)
+            current = None
+            done += 1
+    return tl.result("SRTF", processes)

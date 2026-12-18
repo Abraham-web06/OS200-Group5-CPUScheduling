@@ -57,6 +57,14 @@ class TestPriority(unittest.TestCase):
         r = priority(procs(("P1", 0, 5, 3), ("P2", 2, 1, 1)), preemptive=True)
         self.assertEqual(gantt(r), [("P1", 0, 2), ("P2", 2, 3), ("P1", 3, 6)])
 
+    def test_aging_lets_a_waiting_process_preempt(self):
+        ps = procs(("P1", 0, 6, 2), ("P2", 0, 2, 4))
+        plain = priority(ps, aging_interval=0, preemptive=True)
+        self.assertEqual(gantt(plain), [("P1", 0, 6), ("P2", 6, 8)])
+        aged = priority(ps, aging_interval=1, preemptive=True)
+        self.assertEqual(gantt(aged), [("P1", 0, 3), ("P2", 3, 5), ("P1", 5, 8)])
+        self.assertEqual(waits(aged), {"P1": 2, "P2": 3})
+
     def test_aging_prevents_starvation(self):
         ps = procs(("L", 0, 4, 3), ("H1", 0, 3, 1), ("H2", 3, 3, 1), ("H3", 6, 3, 1),
                    ("H4", 9, 3, 1), ("H5", 12, 3, 1))

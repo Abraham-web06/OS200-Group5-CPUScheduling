@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.process import CS, IDLE
 
 

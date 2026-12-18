@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 import os
 import tempfile
 import unittest

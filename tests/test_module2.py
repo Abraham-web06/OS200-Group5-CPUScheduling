@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 import unittest
 
 from modules.module2_rr_priority import priority, round_robin

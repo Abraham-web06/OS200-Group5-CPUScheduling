@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.metrics import process_metrics, summary, validate
 from core.process import Process
 

@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.metrics import summary
 from modules.module1_fcfs_sjf import fcfs, sjf, srtf
 from modules.module2_rr_priority import priority, round_robin

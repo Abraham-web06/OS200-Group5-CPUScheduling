@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.timeline import ArrivalFeed, Timeline, input_order
 
 
@@ -29,6 +29,8 @@ def round_robin(processes, quantum=4, cs_cost=0):
         remaining[p.pid] -= run_time
         queue.extend(feed.admit(t))
         if remaining[p.pid] == 0:
+            if run_time < quantum:
+                tl.note(t, p.pid + " used " + str(run_time) + " of its " + str(quantum) + "-unit quantum, CPU released early")
             tl.complete(p.pid, t)
             done += 1
         else:

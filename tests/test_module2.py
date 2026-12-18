@@ -1,8 +1,12 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
+import os
 import unittest
 
+from core.loader import load
 from modules.module2_rr_priority import priority, round_robin
 from tests.helpers import avg_wait, gantt, procs, waits
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 
 class TestRoundRobin(unittest.TestCase):
@@ -20,6 +24,13 @@ class TestRoundRobin(unittest.TestCase):
         ps = procs(("P1", 0, 5), ("P2", 1, 3), ("P3", 2, 1))
         r = round_robin(ps, quantum=100)
         self.assertEqual(gantt(r), [("P1", 0, 5), ("P2", 5, 8), ("P3", 8, 9)])
+
+    def test_same_arrival_file_q4(self):
+        r = round_robin(load(os.path.join(DATA, "same_arrival.json")), quantum=4)
+        self.assertEqual(gantt(r), [("P1", 0, 4), ("P2", 4, 5), ("P3", 5, 7), ("P4", 7, 8),
+                                    ("P5", 8, 12), ("P1", 12, 16), ("P5", 16, 17), ("P1", 17, 19)])
+        self.assertEqual(waits(r), {"P1": 9, "P2": 4, "P3": 5, "P4": 7, "P5": 12})
+        self.assertAlmostEqual(avg_wait(r), 7.4)
 
     def test_invalid_quantum(self):
         with self.assertRaises(ValueError):
@@ -45,6 +56,14 @@ class TestPriority(unittest.TestCase):
     def test_preemptive(self):
         r = priority(procs(("P1", 0, 5, 3), ("P2", 2, 1, 1)), preemptive=True)
         self.assertEqual(gantt(r), [("P1", 0, 2), ("P2", 2, 3), ("P1", 3, 6)])
+
+    def test_aging_lets_a_waiting_process_preempt(self):
+        ps = procs(("P1", 0, 6, 2), ("P2", 0, 2, 4))
+        plain = priority(ps, aging_interval=0, preemptive=True)
+        self.assertEqual(gantt(plain), [("P1", 0, 6), ("P2", 6, 8)])
+        aged = priority(ps, aging_interval=1, preemptive=True)
+        self.assertEqual(gantt(aged), [("P1", 0, 3), ("P2", 3, 5), ("P1", 5, 8)])
+        self.assertEqual(waits(aged), {"P1": 2, "P2": 3})
 
     def test_aging_prevents_starvation(self):
         ps = procs(("L", 0, 4, 3), ("H1", 0, 3, 1), ("H2", 3, 3, 1), ("H3", 6, 3, 1),

@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.process import CS, IDLE
 
 
@@ -34,8 +34,10 @@ def summary(result):
     total_wait = 0
     total_tat = 0
     total_resp = 0
+    max_wait = 0
     for r in rows:
         total_wait += r["waiting"]
+        max_wait = max(max_wait, r["waiting"])
         total_tat += r["turnaround"]
         total_resp += r["response"]
     makespan = 0
@@ -52,6 +54,7 @@ def summary(result):
         "avg_waiting": total_wait / n,
         "avg_turnaround": total_tat / n,
         "avg_response": total_resp / n,
+        "max_waiting": max_wait,
         "context_switches": result.context_switches,
         "cs_time": cs_time,
         "makespan": makespan,

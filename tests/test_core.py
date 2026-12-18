@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 import os
 import tempfile
 import unittest
@@ -58,6 +58,21 @@ class TestComparison(unittest.TestCase):
         self.assertAlmostEqual(s["avg_turnaround"], 27.0)
         self.assertAlmostEqual(s["avg_response"], 17.0)
         self.assertAlmostEqual(s["utilization"], 100.0)
+
+    def test_max_waiting_shows_starvation(self):
+        from modules.module2_rr_priority import priority
+        ps = load(os.path.join(DATA, "starvation.csv"))
+        self.assertEqual(summary(priority(ps, aging_interval=0))["max_waiting"], 15)
+        self.assertEqual(summary(priority(ps, aging_interval=2))["max_waiting"], 6)
+
+
+    def test_unknown_setting_lists_valid_ones(self):
+        ps = [Process("P1", 0, 2)]
+        with self.assertRaises(ValueError) as e:
+            run_all(ps, quantm=3)
+        self.assertIn("quantum", str(e.exception))
+        with self.assertRaises(ValueError):
+            run_all(ps, selected=["LIFO"])
 
 
 if __name__ == "__main__":

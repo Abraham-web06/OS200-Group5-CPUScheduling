@@ -1,4 +1,4 @@
-# Owner: Seth Agyemang
+# Owner: Seth Nimako-Agyeman
 from core.metrics import summary
 from modules.module1_fcfs_sjf import fcfs, sjf, srtf
 from modules.module2_rr_priority import priority, round_robin
@@ -38,7 +38,7 @@ def run_all(processes, selected=None, **params):
     settings = dict(DEFAULTS)
     for key in params:
         if key not in DEFAULTS:
-            raise ValueError("unknown parameter: " + key)
+            raise ValueError("unknown parameter: " + key + " (valid: " + ", ".join(sorted(DEFAULTS)) + ")")
         settings[key] = params[key]
     if not selected:
         selected = ALGORITHMS
@@ -70,6 +70,7 @@ TABLE_COLUMNS = [
     ("Avg WT", "avg_waiting", "{:.2f}"),
     ("Avg TAT", "avg_turnaround", "{:.2f}"),
     ("Avg RT", "avg_response", "{:.2f}"),
+    ("Max WT", "max_waiting", "{}"),
     ("Switches", "context_switches", "{}"),
     ("CS time", "cs_time", "{}"),
     ("Makespan", "makespan", "{}"),

@@ -1,8 +1,12 @@
 # Owner: Seth Nimako-Agyeman
+import os
 import unittest
 
+from core.loader import load
 from modules.module2_rr_priority import priority, round_robin
 from tests.helpers import avg_wait, gantt, procs, waits
+
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 
 class TestRoundRobin(unittest.TestCase):
@@ -20,6 +24,13 @@ class TestRoundRobin(unittest.TestCase):
         ps = procs(("P1", 0, 5), ("P2", 1, 3), ("P3", 2, 1))
         r = round_robin(ps, quantum=100)
         self.assertEqual(gantt(r), [("P1", 0, 5), ("P2", 5, 8), ("P3", 8, 9)])
+
+    def test_same_arrival_file_q4(self):
+        r = round_robin(load(os.path.join(DATA, "same_arrival.json")), quantum=4)
+        self.assertEqual(gantt(r), [("P1", 0, 4), ("P2", 4, 5), ("P3", 5, 7), ("P4", 7, 8),
+                                    ("P5", 8, 12), ("P1", 12, 16), ("P5", 16, 17), ("P1", 17, 19)])
+        self.assertEqual(waits(r), {"P1": 9, "P2": 4, "P3": 5, "P4": 7, "P5": 12})
+        self.assertAlmostEqual(avg_wait(r), 7.4)
 
     def test_invalid_quantum(self):
         with self.assertRaises(ValueError):

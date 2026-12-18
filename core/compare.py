@@ -38,7 +38,7 @@ def run_all(processes, selected=None, **params):
     settings = dict(DEFAULTS)
     for key in params:
         if key not in DEFAULTS:
-            raise ValueError("unknown parameter: " + key)
+            raise ValueError("unknown parameter: " + key + " (valid: " + ", ".join(sorted(DEFAULTS)) + ")")
         settings[key] = params[key]
     if not selected:
         selected = ALGORITHMS

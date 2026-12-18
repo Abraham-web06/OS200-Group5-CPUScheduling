@@ -66,5 +66,14 @@ class TestComparison(unittest.TestCase):
         self.assertEqual(summary(priority(ps, aging_interval=2))["max_waiting"], 6)
 
 
+    def test_unknown_setting_lists_valid_ones(self):
+        ps = [Process("P1", 0, 2)]
+        with self.assertRaises(ValueError) as e:
+            run_all(ps, quantm=3)
+        self.assertIn("quantum", str(e.exception))
+        with self.assertRaises(ValueError):
+            run_all(ps, selected=["LIFO"])
+
+
 if __name__ == "__main__":
     unittest.main()

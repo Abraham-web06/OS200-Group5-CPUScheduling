@@ -70,6 +70,7 @@ TABLE_COLUMNS = [
     ("Avg WT", "avg_waiting", "{:.2f}"),
     ("Avg TAT", "avg_turnaround", "{:.2f}"),
     ("Avg RT", "avg_response", "{:.2f}"),
+    ("Max WT", "max_waiting", "{}"),
     ("Switches", "context_switches", "{}"),
     ("CS time", "cs_time", "{}"),
     ("Makespan", "makespan", "{}"),
